@@ -28,6 +28,7 @@ production Claude workflow:
 | `m2-hello` | M2 · Claude Code fundamentals | First Rust function with a named provable contract, bootstrapped from `CLAUDE.md` |
 | `m3-lint` | M3 · Skills (slash commands) | A crate with an intentional clippy warning that the `/lint-demo` skill catches |
 | `m4-review` | M4 · Sub-agents and reliability | A kernel whose contract (`contracts/square-kernel-v1.yaml`) is validated by `pv` and reviewed by two parallel sub-agents |
+| `m1-loop` | M1 · The agent loop | The smallest honest agent loop against the Claude Messages API: one tool, a turn cap, and a verification gate (`contracts/tiny-loop-v1.yaml`) |
 
 Module 5 teaches `pmat query`, `pmat comply`, and `pmat hooks` applied
 to this whole workspace — no extra crate needed; the repo itself is
@@ -80,6 +81,32 @@ cargo run -p m4-review --bin diff-target -- 7
 The contract YAML is the single source of truth; the Rust
 implementation, unit tests, and end-of-main `assert!` all restate
 invariants named in the YAML.
+
+## M1 — the agent loop (`m1-loop`)
+
+`m1-loop` is an agent loop in 200 lines of Rust (`src/main.rs`), with no framework.
+It sends one question to the Messages API (`claude-haiku-5-5` by default,
+overridable with `ANTHROPIC_MODEL`) and offers one tool, `read_file`,
+which only reads `notes.txt`. The loop runs at most 5 model turns. The
+process exits non-zero unless the final answer appears in a tool output.
+
+```bash
+export ANTHROPIC_API_KEY=...   # read from the environment at runtime only
+cargo run -p m1-loop
+# expected shape (not captured from a live run):
+# turn 1: stop_reason=tool_use tool_calls=1
+# turn 2: stop_reason=end_turn answer_chars=10
+# answer: 2026-12-10
+```
+
+`src/main.rs` is divided into six marked parts: **Model** (endpoint,
+version, default model), **Context** (system prompt and question),
+**Tools** (the schema and the allowlist), **Loop** (dispatch on
+`stop_reason`), **Harness** (the HTTP client behind the `Messages` trait,
+and `main`), and **Verification** (the answer must be non-empty and
+appear verbatim in a tool output). Tests in `src/tests.rs` use a fake
+`Messages` implementation. The HTTP path is tested against a local
+server, so no test calls the real API.
 
 ## Go deeper
 

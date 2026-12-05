@@ -1,0 +1,101 @@
+metadata:
+  version: 1.0.0
+  created: '2026-12-05'
+  author: claude-from-zero m1-loop
+  description: |
+    Provable contract for the m1-loop agent loop. The loop calls the
+    Claude Messages API, executes the single allowed tool (read_file on
+    notes.txt), and stops on end_turn. It runs at most 5 model turns. It
+    exits non-zero unless the final answer is non-empty and appears
+    verbatim in a tool output.
+  references:
+  - 'Messages API: https://platform.claude.com/docs/en/api/messages'
+  - 'Tool use loop: https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works'
+  - 'API versions: https://platform.claude.com/docs/en/api/versioning'
+equations:
+  agent_loop:
+    formula: loop(q) = answer when stop_reason == end_turn, within MAX_TURNS model calls
+    domain: q is a non-empty user question string
+    codomain: Result<answer, error>
+    invariants:
+    - MAX_TURNS == 5
+    - model calls per run <= MAX_TURNS
+    - a tool_use turn appends the assistant content unchanged
+    - every tool_result tool_use_id equals an id from the preceding assistant content
+    - stop_reason other than end_turn or tool_use is an error
+    preconditions:
+    - ANTHROPIC_API_KEY is set and non-empty
+    postconditions:
+    - success implies answer is non-empty
+    - success implies answer is a substring of some tool output
+    - failure implies non-zero exit
+  read_file_tool:
+    formula: read_file(path) = notes content when path == "notes.txt", else error
+    domain: path is any string
+    codomain: (output, is_error)
+    invariants:
+    - only path "notes.txt" returns file content
+    - any other path returns is_error == true
+    - the tool touches no filesystem at runtime
+    postconditions:
+    - 'the tool output for notes.txt contains "release_date: 2026-12-10"'
+proof_obligations:
+- type: invariant
+  property: turn cap
+  formal: forall runs, model_calls(run) <= 5
+  applies_to: all
+- type: invariant
+  property: tool allowlist
+  formal: forall path != "notes.txt", read_file(path).is_error
+  applies_to: all
+- type: invariant
+  property: verification gate
+  formal: run succeeds implies verify(answer, tool_outputs) and answer != ""
+  applies_to: all
+- type: invariant
+  property: tool_result pairing
+  formal: forall tool_result r in turn k+1, exists tool_use u in turn k with u.id == r.tool_use_id
+  applies_to: all
+- type: invariant
+  property: stop_reason dispatch
+  formal: stop_reason in {end_turn, tool_use} else error
+  applies_to: all
+falsification_tests:
+- id: FALSIFY-TL-001
+  rule: turn cap
+  prediction: a model that always requests tools stops after 5 calls with an error
+  test: fake API returning tool_use forever (tests.rs turn_cap_stops_a_model_that_never_ends)
+  if_fails: loop does not bound model calls
+- id: FALSIFY-TL-002
+  rule: verification gate
+  prediction: an answer absent from tool output exits non-zero
+  test: fake API with a wrong date (tests.rs verification_rejects_answer_not_in_tool_output)
+  if_fails: harness accepts unverified answers
+- id: FALSIFY-TL-003
+  rule: tool allowlist
+  prediction: read_file on any path other than notes.txt is refused
+  test: direct test (tests.rs read_file_allows_only_notes)
+  if_fails: tool reads an arbitrary path
+- id: FALSIFY-TL-004
+  rule: tool_result pairing
+  prediction: the second request carries the assistant content unchanged and a tool_use_id equal to the prior tool_use id
+  test: spy API (tests.rs tool_results_match_tool_use_ids_and_assistant_turn_is_kept)
+  if_fails: API rejects the follow-up request or the loop loses the tool link
+- id: FALSIFY-TL-005
+  rule: stop_reason dispatch
+  prediction: stop_reason max_tokens is an error, not a silent answer
+  test: fake API (tests.rs unexpected_stop_reason_is_an_error)
+  if_fails: truncated output is accepted as an answer
+kani_harnesses:
+- id: KANI-TL-001
+  obligation: turn cap
+  bound: 5
+  strategy: bounded_int
+  solver: cadical
+qa_gate:
+  id: F-TL-001
+  name: tiny-loop-v1 Contract
+  description: Quality gate for the m1-loop agent loop (Messages API, one tool, turn cap, verification)
+  checks:
+  - validation
+  - falsification

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["m2-hello", "m3-lint", "m4-review"]
+members = ["m1-loop", "m2-hello", "m3-lint", "m4-review"]
 
 [workspace.package]
 version = "0.1.0"
