@@ -84,7 +84,7 @@ invariants named in the YAML.
 
 ## M1 — the agent loop (`m1-loop`)
 
-`m1-loop` is an agent loop in 200 lines of Rust (`src/main.rs`), with no framework.
+`m1-loop` is an agent loop in 217 lines of Rust (`src/main.rs`), with no framework.
 It sends one question to the Messages API (`claude-haiku-5-5` by default,
 overridable with `ANTHROPIC_MODEL`) and offers one tool, `read_file`,
 which only reads `notes.txt`. The loop runs at most 5 model turns. The

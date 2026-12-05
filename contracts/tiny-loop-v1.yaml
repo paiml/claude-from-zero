@@ -36,7 +36,7 @@ equations:
     invariants:
     - only path "notes.txt" returns file content
     - any other path returns is_error == true
-    - the tool touches no filesystem at runtime
+    - the tool opens only the file notes.txt in the crate directory, read at run time
     postconditions:
     - 'the tool output for notes.txt contains "release_date: 2026-12-10"'
 proof_obligations:

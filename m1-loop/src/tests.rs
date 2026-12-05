@@ -123,8 +123,10 @@ fn tool_results_match_tool_use_ids_and_assistant_turn_is_kept() {
 #[test]
 fn read_file_allows_only_notes() {
     let ok = run_tool("read_file", &json!({"path": "notes.txt"}));
-    assert_eq!(ok, (NOTES.to_string(), false));
+    assert!(!ok.1);
     assert!(ok.0.contains("release_date: 2026-12-10"));
+    let missing = read_notes("/nonexistent/dir/notes.txt");
+    assert!(missing.1 && missing.0.starts_with("error: cannot read notes.txt"));
     let denied = run_tool("read_file", &json!({"path": "/etc/passwd"}));
     assert!(denied.1 && denied.0.contains("not allowed"));
     let unknown = run_tool("rm", &json!({}));

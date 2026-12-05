@@ -65,8 +65,16 @@ fn initial_messages() -> Vec<Value> {
 }
 
 // ===== Tools =====
-/// notes.txt is embedded at build time, so the tool touches no filesystem.
-const NOTES: &str = include_str!("../notes.txt");
+/// The only file the tool may open, resolved from the crate directory.
+const NOTES_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/notes.txt");
+
+/// Reads a file at run time. A read error becomes a tool error result.
+fn read_notes(path: &str) -> (String, bool) {
+    match std::fs::read_to_string(path) {
+        Ok(text) => (text, false),
+        Err(e) => (format!("error: cannot read notes.txt: {e}"), true),
+    }
+}
 
 fn tool_defs() -> Value {
     json!([{
@@ -84,7 +92,7 @@ fn tool_defs() -> Value {
 fn run_tool(name: &str, input: &Value) -> (String, bool) {
     let path = input["path"].as_str().unwrap_or("");
     match (name, path) {
-        ("read_file", "notes.txt") => (NOTES.to_string(), false),
+        ("read_file", "notes.txt") => read_notes(NOTES_PATH),
         ("read_file", _) => (format!("error: path not allowed: {path}"), true),
         _ => (format!("error: unknown tool: {name}"), true),
     }
