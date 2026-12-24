@@ -23,8 +23,16 @@ If empty, lint the whole workspace.
    cargo clippy -p <crate> --all-targets --message-format=short
    ```
 
-   If `$ARGUMENTS` is empty, run `cargo clippy --workspace --all-targets
-   --message-format=short` instead.
+   If `$ARGUMENTS` is empty, run this instead:
+
+   ```bash
+   cargo clippy --workspace --all-targets --message-format=short
+   ```
+
+   Run the command exactly as written, with nothing added. `allowed-tools`
+   pre-approves `cargo clippy` only; anything added to the line can make
+   Claude Code ask first. When clippy fails, the tool result names the exit
+   status.
 
 2. Report to the user:
    - How many warnings clippy found, split by severity (`warning`,
