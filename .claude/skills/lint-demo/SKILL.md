@@ -2,6 +2,7 @@
 name: lint-demo
 description: Run cargo clippy on a workspace crate and report the top three warnings by severity
 argument-hint: <crate-name>
+allowed-tools: Bash(cargo clippy *)
 ---
 
 # /lint-demo — cargo clippy wrapped as a skill
@@ -19,22 +20,20 @@ If empty, lint the whole workspace.
 1. Run clippy:
 
    ```bash
-   cargo clippy -p <crate> --all-targets --message-format=short 2>&1 | tee /tmp/clippy-out.txt
+   cargo clippy -p <crate> --all-targets --message-format=short
    ```
 
    If `$ARGUMENTS` is empty, run `cargo clippy --workspace --all-targets
    --message-format=short` instead.
 
-2. Read `/tmp/clippy-out.txt`.
-
-3. Report to the user:
+2. Report to the user:
    - How many warnings clippy found, split by severity (`warning`,
      `error`) if both appear.
    - The top three warnings in the form
      `path:line:col — lint-name — brief rephrase`.
    - The exit status of the cargo process (`success` or `non-zero`).
 
-4. Do **not** attempt to fix the warnings — that's a separate skill.
+3. Do **not** attempt to fix the warnings — that's a separate skill.
    This skill is read-only by design so the learner sees the raw
    clippy output shaped into a report.
 
