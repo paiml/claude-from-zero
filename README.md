@@ -10,7 +10,7 @@
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#install)
 
 Companion repository for the **Claude from Zero** Coursera course —
-course 9 of the [Rust for Data Engineering](https://www.coursera.org/specializations/rust-for-data-engineering)
+course 9 of the [Rust for Data Engineering](https://www.coursera.org/specializations/rust)
 specialization.
 
 Trivial Rust demos that wire together the four pillars of the
@@ -85,7 +85,7 @@ invariants named in the YAML.
 
 For real data-engineering work with this toolkit, continue with the
 rest of the
-[Rust for Data Engineering](https://www.coursera.org/specializations/rust-for-data-engineering)
+[Rust for Data Engineering](https://www.coursera.org/specializations/rust)
 specialization.
 
 ## Install
