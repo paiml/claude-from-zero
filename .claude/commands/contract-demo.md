@@ -27,18 +27,16 @@ e.g. `contracts/square-kernel-v1.yaml`. If empty, default to
 2. Run validation:
 
    ```bash
-   pv validate <contract-path> 2>&1 | tee /tmp/pv-validate.txt
+   pv validate <contract-path>
    ```
 
 3. Run the status summary:
 
    ```bash
-   pv status <contract-path> 2>&1 | tee /tmp/pv-status.txt
+   pv status <contract-path>
    ```
 
-4. Read both `/tmp/pv-validate.txt` and `/tmp/pv-status.txt`.
-
-5. Report to the user:
+4. Report to the user:
    - The contract description (first sentence from `pv status`).
    - Validation verdict: `valid` or the specific error(s) `pv` emits.
    - Counts of equations, proof obligations, falsification tests, and
@@ -47,7 +45,7 @@ e.g. `contracts/square-kernel-v1.yaml`. If empty, default to
    - If there are **more** proof obligations than falsification tests,
      flag it — `pv` enforces `tests >= obligations`.
 
-6. Do **not** run `pv scaffold`, `pv codegen`, or `pv kani` from this
+5. Do **not** run `pv scaffold`, `pv codegen`, or `pv kani` from this
    skill. Those write files and are a separate skill by design. This
    skill is read-only so the learner sees the gate without side
    effects.

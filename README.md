@@ -17,7 +17,7 @@ Trivial Rust demos that wire together the four pillars of the
 production Claude workflow:
 
 - **Claude Code** — the agent in your terminal
-- **Skills** — reusable slash commands (`.claude/commands/`)
+- **Skills** — reusable slash commands (`.claude/skills/`; older files: `.claude/commands/`)
 - **Sub-agents** — parallel delegated work via the Agent tool
 - **Provable contracts + pmat** — the reliability layer
 

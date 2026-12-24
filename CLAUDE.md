@@ -19,7 +19,7 @@ showing skills + sub-agents + contracts + pmat working together.
 | `m2-hello/` | M2 demo: first Rust fn with a provable contract |
 | `m3-lint/` | M3 demo: crate with a planted clippy warning for `/lint-demo` |
 | `m4-review/` | M4 demo: target binary for parallel sub-agent review |
-| `.claude/commands/` | Skills — one per module that has a skill demo |
+| `.claude/skills/` (older files: `.claude/commands/`) | Skills — one per module that has a skill demo |
 | `contracts/` | aprender-format YAML kernel contracts validated by `pv` |
 
 ## Commands
@@ -46,9 +46,9 @@ pv validate contracts/square-kernel-v1.yaml   # M4 gate
   `Provable contract:` line in its top-level docstring and closes
   `main` with a matching `assert!`. If a fix removes the assertion,
   the demo is no longer finished.
-- **Skill body wraps a CLI.** Skills in `.claude/commands/` shell
-  out to a Rust binary (here: `cargo clippy`) and shape the output;
-  they never reimplement logic in the skill prompt.
+- **Skill body wraps a CLI.** Skills in `.claude/skills/` (older files:
+  `.claude/commands/`) shell out to a Rust binary (here: `cargo clippy`)
+  and shape the output; they never reimplement logic in the skill prompt.
 - **Contract-gated sub-agents.** When delegating to a sub-agent,
   pass the relevant `contracts/*.yaml` in the prompt and require
   the sub-agent to run `pv validate` on the contract before
