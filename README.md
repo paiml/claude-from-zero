@@ -39,7 +39,7 @@ Install the two external tools the demos wrap:
 
 ```bash
 cargo install pmat             # Module 3 + 5: pmat query + pmat comply
-cargo install provable-contracts  # Module 4: pv validate + pv status
+cargo install aprender-contracts-cli  # Module 4: pv validate + pv status
 ```
 
 ## Quick start
