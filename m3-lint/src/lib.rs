@@ -1,8 +1,8 @@
 //! Module 3 demo — crate with planted lint issues that `/lint-demo` catches.
 //!
-//! This crate is intentionally imperfect. Every function below carries
-//! a clippy warning the `/lint-demo` skill is expected to surface when
-//! a learner invokes `/lint-demo m3-lint`. Do not "fix" the warnings —
+//! This crate is intentionally imperfect. The first two functions carry
+//! a clippy warning each, which the `/lint-demo` skill surfaces when a
+//! learner invokes `/lint-demo m3-lint`. Do not "fix" the warnings —
 //! they are the lesson.
 
 #![allow(dead_code)]
@@ -22,7 +22,7 @@ pub fn is_positive(n: i32) -> bool {
 }
 
 pub fn double_if_small(n: i32) -> Option<i32> {
-    // clippy: unnecessary_wraps — fn returns Option but never returns None
+    // unnecessary_wraps is pedantic, off by default, and skips public functions
     Some(n.saturating_mul(2))
 }
 

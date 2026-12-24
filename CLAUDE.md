@@ -35,7 +35,7 @@ pv validate contracts/square-kernel-v1.yaml   # M4 gate
 ## Quality gates
 
 - `cargo fmt --all -- --check` — formatting
-- `cargo clippy --workspace --all-targets -- -D warnings` — lint
+- `cargo clippy --workspace --exclude m3-lint --all-targets -- -D warnings` — lint
   (the M3 demo is excluded — its planted warning is the lesson)
 - `cargo test --workspace` — tests
 - `pmat comply` — compliance suite (run before commit)
