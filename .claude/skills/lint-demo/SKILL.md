@@ -26,6 +26,10 @@ If empty, lint the whole workspace.
    If `$ARGUMENTS` is empty, run `cargo clippy --workspace --all-targets
    --message-format=short` instead.
 
+   Run the command exactly as written, with nothing added. `allowed-tools`
+   covers `cargo clippy` only; a second command in the same line asks first.
+   When clippy fails, the tool result names the exit status.
+
 2. Report to the user:
    - How many warnings clippy found, split by severity (`warning`,
      `error`) if both appear.
