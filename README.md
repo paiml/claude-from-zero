@@ -120,3 +120,56 @@ cargo install pmat                    # PAIML compliance toolkit
 
 Dual-licensed under MIT or Apache-2.0 — pick the one that fits your
 downstream use. SPDX: `MIT OR Apache-2.0`.
+
+## Your first project
+
+From an empty folder to one commit, in four steps. You need Rust 1.85 or
+newer, and git must know your name and email address (`user.name` and
+`user.email`). Work outside every other git repository: inside one,
+`cargo new` does not start a new one.
+
+**1. Make the library.** `cargo new` also starts a git repository and
+writes a `.gitignore`.
+
+```bash first-project-new
+cargo new demo-lib --lib
+cd demo-lib
+ls -A
+```
+
+**2. Write `CLAUDE.md` by hand.** Keep it short.
+
+```markdown first-project-claude-md
+# demo-lib
+
+Rust library, edition 2024, stable toolchain.
+
+## Invariant
+- Every public function has a test for each case named in the request.
+
+## Commands
+- cargo test
+- cargo clippy -- -D warnings
+```
+
+**3. Ask for one function.** Start `claude --permission-mode manual`,
+type this sentence, and read the diff before you accept it. Leave with
+`/exit`.
+
+```text
+Replace src/lib.rs with pub fn is_even(n: i32) -> bool. Tests: 0, 1, 2 and -4.
+```
+
+**4. Test, then commit.**
+
+```bash first-project-test
+cargo test
+```
+
+When the tests pass:
+
+```bash first-project-commit
+git add -A
+git commit -m "Add is_even with four tests"
+git log --oneline
+```
